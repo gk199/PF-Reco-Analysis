@@ -413,6 +413,44 @@ submitting the Condor re-reco batches, ntupling, and the ratio-plot
 comparison (`Plotting/compare_qcd_ratio.py`, cluster multiplicity and energy
 spectra with a ratio sub-pad).
 
+## Z+jets Jet/MET Resolution
+
+`ZJets_PU_Resolution_Study_TODO.md` is the full record of the nominal vs. timing PF
+jet and MET resolution study on privately generated Z+jets MC with Run 3 pileup:
+generation (CRAB), re-reco and NanoAOD (Condor), plotting, and the results so far.
+It also has the checklist to follow once a new sample (a new PF variant, or data) is re-reco'd.
+
+| Step | Tool | Output |
+|---|---|---|
+| Generation | CRAB, in `MC_Generation/CMSSW_15_0_6` | GEN-SIM-RAW at T2_US_Wisconsin |
+| Re-reco, per PF variant (install it first, see "Full Details") | `Condor/submit_zjetsReco.sh` | `/eos/user/g/gkopp/PF_ZJetsPU/reco_<variant>/` |
+| NanoAOD | `Condor/submit_zjetsNano.sh` | `/eos/user/g/gkopp/PF_ZJetsPU/nano_<variant>/` |
+| Histograms | `JetMET_Resolution/plot_jetmet_resolution.py` | `JetMET_Resolution/resolution_<variant>.{root,pdf}` |
+| Comparison | `JetMET_Resolution/compare_jetmet_resolution.py` | `JetMET_Resolution/resolution_nominal_vs_timing.{root,pdf}` |
+
+The plotting lives in `JetMET_Resolution/`, one command per PF variant plus one
+to overlay them:
+```
+cd JetMET_Resolution
+# one PF variant at a time: NanoAOD -> histograms + PDF
+python3 plot_jetmet_resolution.py \
+    --input "/eos/user/g/gkopp/PF_ZJetsPU/nano_nominal/*.root" \
+    --output resolution_nominal.root --pdf resolution_nominal.pdf
+python3 plot_jetmet_resolution.py \
+    --input "/eos/user/g/gkopp/PF_ZJetsPU/nano_seedTiming3ns/*.root" \
+    --output resolution_timing3ns.root --pdf resolution_timing3ns.pdf
+# overlay nominal vs. timing with a ratio panel
+python3 compare_jetmet_resolution.py \
+    --nominal resolution_nominal.root --timing resolution_timing3ns.root --labels 3ns \
+    --output resolution_nominal_vs_timing.pdf
+```
+The output covers three things:
+- **Jet resolution:** gen-matched jet response and σ/median vs. GenJet pT, per |η| slice.
+- **MET resolution:** PF and Puppi MET.
+- **MET decomposition:** in Z→μμ events, MET is split along the dimuon q_T (MET∥, the
+  hadronic recoil scale and resolution) and across it (MET⊥, pileup/underlying-event
+  noise).
+
 # Event Display
 The event display is done from the `pfObjectsNtuple.root`.
 ```
